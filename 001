@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>求职复盘助手 - MVP Demo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .kanban-col { min-height: 500px; }
+        .card-drag { cursor: grab; }
+        /* 模拟手机界面宽度，如果在PC上查看 */
+        @media (min-width: 768px) {
+            .app-container { max-width: 414px; margin: 0 auto; background: white; min-height: 100vh; box-shadow: 0 0 20px rgba(0,0,0,0.1); border-right: 1px solid #eee; border-left: 1px solid #eee; position: relative; overflow-x: hidden;}
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container flex flex-col h-screen">
+    
+    <header class="bg-blue-600 text-white p-4 shadow-md flex justify-between items-center z-10">
+        <div>
+            <h1 class="font-bold text-lg">求职复盘助手</h1>
+            <p class="text-xs opacity-80">用户：陈思远 | 目标：高级运营</p>
+        </div>
+        <button class="bg-blue-500 p-2 rounded-full hover:bg-blue-400">
+            <i class="fas fa-bell"></i>
+            <span class="absolute top-3 right-4 w-2 h-2 bg-red-500 rounded-full"></span>
+        </button>
+    </header>
+
+    <main class="flex-1 overflow-y-auto p-4 bg-gray-50" id="main-content">
+        
+        <div id="view-kanban">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="font-bold text-gray-800">我的投递进程</h2>
+                <button onclick="addNewJob()" class="text-blue-600 font-medium text-sm">+ 添加投递</button>
+            </div>
+
+            <div class="mb-6">
+                <div class="flex items-center space-x-2 mb-2">
+                    <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                    <h3 class="font-bold text-gray-700">面试中 (2)</h3>
+                </div>
+                <div class="space-y-3">
+                    <div class="bg-white p-3 rounded-lg shadow-sm border-l-4 border-yellow-500 cursor-pointer hover:shadow-md transition" onclick="openReviewModal('字节跳动', '高级运营专员')">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-8 h-8 bg-gray-200 rounded flex items-center justify-center text-xs font-bold text-gray-500">字节</div>
+                                <div>
+                                    <div class="font-bold text-sm">高级运营专员</div>
+                                    <div class="text-xs text-gray-500">字节跳动</div>
+                                </div>
+                            </div>
+                            <span class="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded">今日面试</span>
+                        </div>
+                        <div class="mt-2 flex justify-between items-center">
+                            <span class="text-xs text-gray-400">更新: 10分钟前</span>
+                            <button class="text-xs bg-blue-50 text-blue-600 px-2 py-1 rounded border border-blue-100">
+                                <i class="fas fa-edit"></i> 立即复盘
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                        <div class="flex justify-between items-start">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-8 h-8 bg-yellow-100 rounded flex items-center justify-center text-xs font-bold text-yellow-600">美团</div>
+                                <div>
+                                    <div class="font-bold text-sm">用户运营主管</div>
+                                    <div class="text-xs text-gray-500">美团点评</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-xs text-gray-400">待二面 (下周一)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center space-x-2 mb-2">
+                    <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+                    <h3 class="font-bold text-gray-700">已投递 / 待筛选</h3>
+                </div>
+                <div class="bg-white p-3 rounded-lg shadow-sm border-l-4 border-gray-300 opacity-80">
+                    <div class="font-bold text-sm">海外社媒运营</div>
+                    <div class="text-xs text-gray-500">SHEIN</div>
+                    <div class="mt-1 text-xs text-gray-400">已读 · 昨天</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-review-result" class="hidden">
+            <button onclick="switchTab('kanban')" class="mb-4 text-gray-500 text-sm"><i class="fas fa-arrow-left"></i> 返回看板</button>
+            
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                <h2 class="font-bold text-green-800 text-lg mb-1"><i class="fas fa-check-circle"></i> AI 分析完成</h2>
+                <p class="text-xs text-green-700">基于您的复盘记录与JD匹配度分析</p>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden mb-6">
+                <div class="bg-gradient-to-r from-purple-600 to-blue-500 p-4">
+                    <h3 class="text-white font-bold flex items-center">
+                        <i class="fas fa-robot mr-2"></i> 智能改进建议
+                    </h3>
+                </div>
+                <div class="p-4 space-y-4">
+                    <div>
+                        <span class="text-xs font-bold text-gray-400 uppercase">关键问题分析</span>
+                        <p class="font-medium text-gray-800 mt-1">关于“如何衡量活动成功与否”的回答：</p>
+                        <div class="mt-2 p-3 bg-red-50 rounded text-sm text-gray-700 border-l-4 border-red-400">
+                            <strong>不足：</strong> 您提到了ROI和用户增长，但缺少对<span class="font-bold text-red-600">“品牌影响力”</span>和<span class="font-bold text-red-600">“长期用户价值(LTV)”</span>的考量。
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <span class="text-xs font-bold text-gray-400 uppercase">AI 优化范本</span>
+                        <div class="mt-1 p-3 bg-blue-50 rounded text-sm text-gray-800 border-l-4 border-blue-400 italic">
+                            “不仅关注当期的ROI和新增用户数，我还非常看重用户的次日留存和LTV。此外，本次活动带来的品牌声量（如社交媒体提及率）也是重要的长尾指标...”
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-gray-800 mb-2">推荐学习资源</h3>
+            <div class="bg-white p-3 rounded-lg shadow-sm flex items-center space-x-3">
+                <div class="bg-gray-100 p-2 rounded"><i class="fas fa-book-open text-blue-500"></i></div>
+                <div>
+                    <div class="text-sm font-bold">高阶运营：如何搭建LTV模型</div>
+                    <div class="text-xs text-gray-500">深度好文 · 阅读需 5 分钟</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <nav class="bg-white border-t p-2 flex justify-around text-xs text-gray-500">
+        <button onclick="switchTab('kanban')" class="flex flex-col items-center space-y-1 text-blue-600">
+            <i class="fas fa-columns text-lg"></i>
+            <span>看板</span>
+        </button>
+        <button onclick="alert('Demo功能：此处进入AI模拟面试')" class="flex flex-col items-center space-y-1 hover:text-blue-600">
+            <i class="fas fa-microphone text-lg"></i>
+            <span>模拟面试</span>
+        </button>
+        <button onclick="alert('Demo功能：此处查看数据仪表盘')" class="flex flex-col items-center space-y-1 hover:text-blue-600">
+            <i class="fas fa-chart-pie text-lg"></i>
+            <span>数据</span>
+        </button>
+    </nav>
+</div>
+
+<div id="modal-review" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full sm:w-[400px] rounded-t-xl sm:rounded-xl max-h-[90vh] overflow-y-auto">
+        <div class="p-4 border-b flex justify-between items-center sticky top-0 bg-white z-10">
+            <h3 class="font-bold text-lg">结构化复盘</h3>
+            <button onclick="closeReviewModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times"></i></button>
+        </div>
+        
+        <div class="p-4 space-y-4">
+            <div class="bg-gray-50 p-3 rounded text-sm text-gray-600 mb-2">
+                <p><strong>公司：</strong> <span id="modal-company"></span></p>
+                <p><strong>职位：</strong> <span id="modal-role"></span></p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-1">面试官问了什么难点？</label>
+                <div class="relative">
+                    <textarea class="w-full border rounded p-2 text-sm h-20 bg-gray-50" placeholder="例如：他问我预算砍半怎么做增长..."></textarea>
+                    <button class="absolute bottom-2 right-2 text-blue-500"><i class="fas fa-microphone"></i></button>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm font-bold text-gray-700 mb-2">自我评估</label>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">专业技能匹配度</span>
+                        <div class="text-yellow-400 text-sm">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">STAR法则运用</span>
+                        <div class="text-yellow-400 text-sm">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star text-gray-300"></i><i class="far fa-star text-gray-300"></i>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">逻辑与表达</span>
+                        <div class="text-yellow-400 text-sm">
+                            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="submitReview()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg shadow-lg hover:bg-blue-700 transition flex justify-center items-center">
+                <i class="fas fa-magic mr-2"></i> 生成 AI 诊断报告
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 简单的路由和交互逻辑
+    function switchTab(tabName) {
+        if(tabName === 'kanban') {
+            document.getElementById('view-kanban').classList.remove('hidden');
+            document.getElementById('view-review-result').classList.add('hidden');
+        }
+    }
+
+    // 打开复盘弹窗
+    function openReviewModal(company, role) {
+        document.getElementById('modal-company').innerText = company;
+        document.getElementById('modal-role').innerText = role;
+        document.getElementById('modal-review').classList.remove('hidden');
+    }
+
+    // 关闭复盘弹窗
+    function closeReviewModal() {
+        document.getElementById('modal-review').classList.add('hidden');
+    }
+
+    // 提交复盘，模拟AI生成过程
+    function submitReview() {
+        // 1. 关闭弹窗
+        closeReviewModal();
+        
+        // 2. 显示加载状态 (简单模拟)
+        const mainContent = document.getElementById('main-content');
+        const originalHTML = mainContent.innerHTML;
+        
+        // 3. 切换到结果页
+        document.getElementById('view-kanban').classList.add('hidden');
+        document.getElementById('view-review-result').classList.remove('hidden');
+        
+        // 4. 滚动到顶部
+        mainContent.scrollTop = 0;
+    }
+
+    function addNewJob() {
+        alert("功能演示：此处将调用API解析剪贴板内容，自动填入岗位信息 [cite: 48, 54]");
+    }
+</script>
+
+</body>
+</html>
